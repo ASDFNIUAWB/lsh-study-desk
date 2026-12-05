@@ -187,3 +187,12 @@ table.t tr:hover td{background:#0f1620}
 .rev-table td{padding:3px 4px}
 .mx{color:var(--amber)}
 @media (max-width:900px){.timer .d{font-size:30px}.radar{width:200px;height:200px}}
+@media print{
+  .sb,.top,.tmux,#toast,.btn{display:none!important}
+  body{background:#fff;color:#000}
+  .main{margin:0;padding:0;max-width:none}
+  .card,.flash,.kpi .k,.q{border-color:#999;background:#fff;color:#000}
+  .q{border-left-color:#999}
+  a{color:#000;border-bottom:0}
+  .tag,.pill{border-color:#999;color:#333}
+}
