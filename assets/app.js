@@ -165,7 +165,7 @@ function renderIndex(){
     "</div>" +
   "</div>" +
   "<div class=\"card\" style=\"margin-top:14px\"><div class=\"h\">quick jump</div><div class=\"quick\">" +
-    [["plan.html","30 天表","逐日勾选"],["ladder.html","六级阶梯","每级做到标准"],["courses.html","课程库","按级别筛选"],["quiz.html","自测","40 题"],["tools.html","计算器","GMV/ROI/GPM"],["glossary.html","术语库",DESK.glossary.length + " 条"]].map(function(x){
+    [["plan.html","30 天表","逐日勾选"],["ladder.html","六级阶梯","每级做到标准"],["courses.html","课程库","按级别筛选"],["quiz.html","自测",DESK.quiz.length + " 题"],["tools.html","计算器","GMV/ROI/GPM"],["glossary.html","术语库",DESK.glossary.length + " 条"]].map(function(x){
       return "<a href=\"" + x[0] + "\" style=\"border-bottom:1px solid var(--line)\"><div class=\"n\">▸ " + x[1] + "</div><div class=\"d\">" + x[2] + "</div></a>";
     }).join("") + "</div></div>" +
   "<div class=\"grid g2\" style=\"margin-top:14px\">" +
