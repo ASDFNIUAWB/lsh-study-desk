@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a0e12">
+<title>study://learn —— 抖音电商运营 学习台</title>
+<style>
+:root{
+  --bg:#0a0e12; --panel:#0d1218; --fg:#4af626; --cyan:#8be9fd; --magenta:#ff79c6;
+  --amber:#ffb86c; --grey:#6272a4; --line:rgba(98,114,164,.38); --dim:#2b3a4d;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--bg);color:var(--fg)}
+body{
+  font-family:"JetBrains Mono",ui-monospace,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
+  font-size:14px;line-height:1.6;-webkit-font-smoothing:antialiased;
+  padding-bottom:calc(34px + env(safe-area-inset-bottom));min-height:100vh;
+}
+a{color:var(--cyan);text-decoration:none;border-bottom:1px dotted rgba(139,233,253,.5)}
+a:hover{background:var(--cyan);color:var(--bg);border-bottom-color:transparent}
+::selection{background:var(--fg);color:var(--bg)}
+.wrap{max-width:1180px;margin:0 auto;padding:18px 16px 8px}
+.muted{color:var(--grey)}
+.cy{color:var(--cyan)}.mg{color:var(--magenta)}.am{color:var(--amber)}.fg{color:var(--fg)}
+.cmd{color:var(--magenta)}
+.prompt{color:var(--grey)}
+.prompt b{color:var(--fg);font-weight:700}
+header{margin-bottom:14px}
+.title{font-size:28px;font-weight:700;line-height:1.25;letter-spacing:-.01em}
+.title .slash{color:var(--grey)}
+.sub{font-size:12px;color:var(--grey);letter-spacing:.08em;text-transform:uppercase;margin-top:6px}
+.nav{display:flex;gap:2px;overflow-x:auto;border-bottom:1px solid var(--line);margin:16px 0 0;scrollbar-width:none}
+.nav::-webkit-scrollbar{display:none}
+.nav button{
+  font:inherit;font-size:13px;background:transparent;color:var(--grey);cursor:pointer;
+  border:1px solid transparent;border-bottom:0;border-radius:2px 2px 0 0;padding:7px 12px;white-space:nowrap;
+}
+.nav button:hover{color:var(--fg)}
+.nav button.on{color:var(--fg);border-color:var(--line);background:var(--panel);position:relative;top:1px}
+.nav button .n{color:var(--grey);margin-right:6px}
+section{display:none;padding-top:16px}
+section.on{display:block}
+.card{border:1px solid var(--line);border-radius:2px;background:var(--panel);padding:14px 14px 12px;margin-bottom:14px}
+.card > .h{font-size:13px;color:var(--grey);letter-spacing:.08em;text-transform:uppercase;margin-bottom:10px}
+.card > .h::before{content:"# ";color:var(--dim)}
+h3{font-size:16px;font-weight:700;margin:2px 0 6px}
+h4{font-size:13px;color:var(--grey);letter-spacing:.06em;font-weight:400;margin:14px 0 6px}
+h4::before{content:"## ";color:var(--dim)}
+.row{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.grid{display:grid;gap:12px}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.kv{display:flex;justify-content:space-between;gap:12px;border-bottom:1px dotted var(--dim);padding:5px 0;font-size:13px}
+.kv:last-child{border-bottom:0}
+.kv .k{color:var(--grey)}
+.bar{font-size:13px;letter-spacing:1px;color:var(--fg)}
+.bar .e{color:var(--dim)}
+.tag{display:inline-block;font-size:11px;letter-spacing:.08em;text-transform:uppercase;border:1px solid var(--line);border-radius:2px;padding:1px 6px;color:var(--grey);margin-right:6px}
+.tag.on{color:var(--bg);background:var(--fg);border-color:var(--fg)}
+ul.list{list-style:none}
+ul.list li{padding:6px 0;border-bottom:1px dotted var(--dim);font-size:13px}
+ul.list li:last-child{border-bottom:0}
+ul.list li::before{content:"> ";color:var(--grey)}
+.day{display:grid;grid-template-columns:64px 1fr auto;gap:10px;align-items:start;padding:10px 0;border-bottom:1px dotted var(--dim)}
+.day:last-child{border-bottom:0}
+.day .no{color:var(--grey);font-size:13px}
+.day .t{font-size:13px}
+.day .m{font-size:12px;color:var(--grey);margin-top:2px}
+.day.done .t{color:var(--grey);text-decoration:line-through}
+.day.done .no{color:var(--fg)}
+.day.today{background:rgba(74,246,38,.06);box-shadow:inset 2px 0 0 var(--fg)}
+.chk{font:inherit;font-size:13px;background:transparent;border:1px solid var(--line);border-radius:2px;color:var(--grey);cursor:pointer;padding:2px 8px}
+.chk:hover{border-color:var(--fg);color:var(--fg)}
+.chk.on{border-color:var(--fg);color:var(--bg);background:var(--fg)}
+.lv{border:1px solid var(--line);border-radius:2px;padding:12px;background:var(--panel)}
+.lv .code{font-size:20px;font-weight:700}
+.lv .nm{font-size:13px;color:var(--grey);margin-top:2px}
+.lv .hr{color:var(--amber);font-size:12px;margin-top:6px}
+.lv ul{margin-top:8px}
+.lv ul li{font-size:12px;color:#9fb0c8;padding:2px 0}
+.lv ul li::before{content:"- ";color:var(--dim)}
+.note{width:100%;background:#0a0e12;border:1px solid var(--line);border-radius:2px;color:var(--fg);font:inherit;font-size:13px;padding:10px;resize:vertical;min-height:92px}
+.note:focus{outline:0;border-color:var(--fg)}
+.btn{font:inherit;font-size:13px;background:transparent;border:1px solid var(--line);border-radius:2px;color:var(--fg);cursor:pointer;padding:6px 14px}
+.btn:hover{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.btn.mg{border-color:var(--magenta);color:var(--magenta)}
+.btn.mg:hover{background:var(--magenta);color:var(--bg)}
+.inp{font:inherit;font-size:13px;background:transparent;border:0;border-bottom:1px solid var(--line);color:var(--fg);padding:4px 2px;width:130px}
+.inp:focus{outline:0;border-bottom-color:var(--fg)}
+.term{border:1px solid var(--line);border-radius:2px;background:#080b0f;padding:12px;margin-top:14px}
+.term .line{font-size:13px;min-height:22px;white-space:pre-wrap;word-break:break-word}
+.term .out{color:var(--grey);font-size:12px;white-space:pre-wrap;word-break:break-word}
+.term form{display:flex;gap:8px;align-items:center;margin-top:6px}
+.term input{flex:1;background:transparent;border:0;outline:0;color:var(--fg);font:inherit;font-size:13px;caret-color:transparent}
+.cursor{display:inline-block;width:8px;height:15px;background:var(--fg);vertical-align:-2px;animation:bl 1.05s steps(1) infinite}
+@keyframes bl{50%{opacity:0}}
+.tmux{
+  position:fixed;left:0;right:0;bottom:0;height:calc(30px + env(safe-area-inset-bottom));
+  padding-bottom:env(safe-area-inset-bottom);display:flex;align-items:center;gap:0;
+  background:#0d1218;border-top:1px solid var(--line);font-size:12px;color:var(--grey);z-index:9;overflow:hidden
+}
+.tmux .w{padding:0 10px;height:30px;display:flex;align-items:center;border-right:1px solid var(--line);white-space:nowrap}
+.tmux .w.on{background:var(--fg);color:var(--bg)}
+.tmux .sp{flex:1}
+.tmux .r{padding:0 10px;white-space:nowrap}
+.hint{font-size:12px;color:var(--grey)}
+.kbd{border:1px solid var(--line);border-radius:2px;padding:0 5px;font-size:11px;color:var(--fg)}
+@media (max-width:760px){
+  .wrap{padding:14px 12px 6px}
+  .title{font-size:20px}
+  .g2,.g3{grid-template-columns:1fr}
+  .day{grid-template-columns:48px 1fr;gap:6px}
+  .day .chk{grid-column:2;justify-self:start;margin-top:6px}
+  .kv{font-size:12px}
+  .card{padding:12px}
+}
+@media (prefers-reduced-motion:reduce){.cursor{animation:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="sub">study://desk &nbsp;·&nbsp; 抖音电商运营 · 从零到学成</div>
+  <div class="title">个人学习台<span class="slash">/</span><span class="cy" id="handle">赖书航</span></div>
+  <div class="sub" style="text-transform:none;letter-spacing:0">
+    <span class="prompt"><b>lead@desk</b>:~$</span> ./study.sh --profile=zhongkong --goal=转岗
+  </div>
+</header>
+
+<nav class="nav" id="nav">
+  <button data-tab="dash" class="on"><span class="n">0</span>dashboard</button>
+  <button data-tab="ladder"><span class="n">1</span>ladder</button>
+  <button data-tab="plan"><span class="n">2</span>plan</button>
+  <button data-tab="links"><span class="n">3</span>links</button>
+  <button data-tab="notes"><span class="n">4</span>notes</button>
+</nav>
+
+<section id="dash" class="on">
+  <div class="grid g2">
+    <div class="card">
+      <div class="h">today</div>
+      <div id="todayBox"></div>
+    </div>
+    <div class="card">
+      <div class="h">progress</div>
+      <div id="statsBox"></div>
+      <h4>start</h4>
+      <div class="row"><input class="inp" type="date" id="startDate"><button class="btn" id="saveStart">set</button></div>
+      <div class="hint" style="margin-top:8px">改开始日期，Day 编号会自动重算</div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="h">l0 nine questions</div>
+    <div id="quizBox"></div>
+  </div>
+  <div class="card">
+    <div class="h">quick jump</div>
+    <div id="quickBox" class="row"></div>
+  </div>
+</section>
+
+<section id="ladder">
+  <div class="card">
+    <div class="h">ladder · 60h / 30d</div>
+    <div id="ladderGrid" class="grid g2"></div>
+  </div>
+</section>
+
+<section id="plan">
+  <div class="card">
+    <div class="h">plan · 30 days</div>
+    <div class="row" style="margin-bottom:8px">
+      <button class="btn" id="btnToday">mark today</button>
+      <button class="btn mg" id="btnReset">reset</button>
+      <span class="hint" id="planHint"></span>
+    </div>
+    <div id="planList"></div>
+  </div>
+</section>
+
+<section id="links">
+  <div id="linksBody"></div>
+</section>
+
+<section id="notes">
+  <div class="card">
+    <div class="h">note · 三栏笔记</div>
+    <div class="grid g3">
+      <div><h4>事实</h4><textarea class="note" id="nFact" placeholder="今天学到的明确事实/数字/路径"></textarea></div>
+      <div><h4>疑问</h4><textarea class="note" id="nQ" placeholder="没懂、和公司做法冲突的地方"></textarea></div>
+      <div><h4>动作</h4><textarea class="note" id="nAct" placeholder="明天能做的一次动作"></textarea></div>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <button class="btn" id="saveNote">commit</button>
+      <span class="hint" id="noteHint">存在本机浏览器，不上传</span>
+    </div>
+  </div>
+  <div class="card">
+    <div class="h">history</div>
+    <div id="noteList"></div>
+  </div>
+</section>
+
+<div class="term" id="term">
+  <div class="line" id="termOut"></div>
+  <form id="termForm" autocomplete="off">
+    <span class="prompt"><b>you@desk</b>:~$</span>
+    <input id="termIn" placeholder="help / day / done 1 / go links" spellcheck="false">
+    <span class="cursor"></span>
+  </form>
+  <div class="hint" style="margin-top:6px">输入 <span class="kbd">help</span> 看命令；所有勾选自动保存在本机</div>
+</div>
+
+<div style="height:18px"></div>
+</div>
+
+<div class="tmux">
+  <div class="w on" data-t="dash">[0] 0:dash*</div>
+  <div class="w" data-t="plan">[1] 1:plan</div>
+  <div class="w" data-t="links">[2] 2:links</div>
+  <div class="sp"></div>
+  <div class="r" id="clock">--:--:--</div>
+  <div class="r">"lead@desk"</div>
+</div>
+
+<script>
+var LEVELS = [
+  ["L0","流量与判罚机制","1.5h","传导链 · 判罚逻辑 · 九问",["能从分钟级数据反推流量断点","能判断一个动作踩不踩线","九问答出七个"]],
+  ["L1","抖店与罗盘","10h","商品 · 体验分 · 商品卡",["独立走完商品发布全流程","体验分三项拆得开","能给店铺列十个优化点"]],
+  ["L2","百应与达人链路","6h","角色/结算 · 中控台 · 达播",["四类角色怎么赚钱","中控台数据能解读","达播与店播差异说得清"]],
+  ["L3","巨量千川","22h","结构/计划 · 定向 · 素材 · 诊断",["对任意计划做五层体检","定向方案说得出排除逻辑","纸面建三条计划"]],
+  ["L4","云图与数据","8h","O-5A · GMV拆解 · 指标",["O-5A 定义准确","GMV 公式不出错","能定位瓶颈层"]],
+  ["L5","复盘与方案","12.5h","问题树 · 诊断方案 · 答辩",["五段式复盘能套用","问题树拆到第三层","三分钟讲清方案"]]
+];
+
+var PLAN = [
+  [1,"L0 机制","直播运营进阶课·数据诊断 + 虚假宣传白皮书","流量传导链图 + 5 条机制红线","九问答出 7 个"],
+  [2,"L1 商品","发布商品篇 57.1万 cJXhsNYb31m8","商品发布 SOP","独立走完不求助"],
+  [3,"L1 商品结构","丰富商品篇 / 商品优化篇","香百年 3 个链接结构拆解","说得出问题在哪"],
+  [4,"L1 体验分","体验分系列课 5.0分/9节 cJb9q8TEAckr","体验分拆解表 + 最弱项","背得出三项构成"],
+  [5,"L1 商品卡/搜索","优化商品搜索曝光 vJN7pCf3VfFQ","商品卡流量诊断","指出卡在点击还是转化"],
+  [6,"L1 罗盘+案例","罗盘实看 + 案例 aJaGhvENJo26","店铺 10 个优化点","每条有数据依据"],
+  [7,"L2 百应角色","达人合作 / 双佣金 aJbDk7r3CVX1","百应钱流图","四类角色怎么赚钱"],
+  [8,"L2 中控台","直播运营入门必修课 后 4 节 + 数据参谋","15 指标记录表 + 解读","运营认可结论"],
+  [9,"L2 达播结构","达播 vs 店播 + 佣金结算","达播差异表","说清 4 个差异"],
+  [10,"L3 通识","千川手把手 1-2 节 cJRCSqPkhJx2","名词表 30 词","每词三问能答"],
+  [11,"L3 结构","千川投放攻略 cHWQL68gmvPg","账户结构图","指出改动作用点"],
+  [12,"L3 计划类型","千川学堂·计划类型","阶段投放选择表","给结论不模棱"],
+  [13,"L3 定向","千川学堂·定向","3 套定向方案","说明排除逻辑"],
+  [14,"L3 出价","千川学堂·ROI 出价/冷启动","冷启动 7 天预算表","解释每一格"],
+  [15,"L3 素材","千川素材课 cJnEzXyPzqcq","5 条在投素材拆解","指出最弱一环"],
+  [16,"L3 诊断","千川学堂·数据诊断","3 条计划体检报告","老板能听懂"],
+  [17,"L3 全域","全域推广指南 aJdBXwK4D7j9","全域适用判断一页纸","说清考核口径变化"],
+  [18,"L3 规则","乘方成本保障规则 aJq5y67yuWGD","规则摘抄（标日期）","说出 3 条红线"],
+  [19,"L3 实战","影子跟投：跟投手记录 20 条","跟投记录表","能解释因果"],
+  [20,"L3 收口","复习 + 纸面建 3 条计划","千川脑图 + 3 份纸面计划","投手看得懂"],
+  [21,"L4 云图","巨量学·课程中心 → 云图","O-5A 卡片","定义准确"],
+  [22,"L4 联动","云图模块 + 与千川联动","3 条联动思路","每条可执行"],
+  [23,"L4 指标","学习中心·数据运营","GMV 拆解表","公式不出错"],
+  [24,"L4 实战","真实单场数据拆解","UV 价值 / GPM 测算","定位瓶颈层"],
+  [25,"L5 方法","案例中心·优质经营案例榜","单场复盘模板","能套用任意一场"],
+  [26,"L5 数据","近 30 天直播/投放/店铺数据","数据底表","口径与运营对齐"],
+  [27,"L5 诊断","问题树方法","问题树拆到第三层","每个假设可验证"],
+  [28,"L5 方案","写现状 + 问题树","方案前半","讲得通"],
+  [29,"L5 建议","写优化 + 排期","方案后半","每条建议有指标"],
+  [30,"L5 交付","讲稿 + 10 问应答","完整方案 + 3 分钟讲稿","不超过 3 分 30 秒"]
+];
+
+var LINKS = [
+  {g:"官方入口", items:[
+    ["抖音电商学习中心","https://school.jinritemai.com/"],
+    ["课程中心","https://school.jinritemai.com/doudian/web/subject"],
+    ["规则中心","https://school.jinritemai.com/doudian/web/rules"],
+    ["案例中心","https://school.jinritemai.com/doudian/web/ecomcase"],
+    ["功能中心","https://school.jinritemai.com/doudian/web/funcs"],
+    ["考试中心","https://school.jinritemai.com/doudian/web/examcenter"],
+    ["巨量学","https://school.oceanengine.com/"],
+    ["抖店后台","https://fxg.jinritemai.com/"],
+    ["巨量百应","https://buyin.jinritemai.com/"],
+    ["巨量千川","https://qianchuan.jinritemai.com/"]
+  ]},
+  {g:"L0 机制", items:[
+    ["直播运营进阶课·数据诊断","https://school.jinritemai.com/doudian/web/course-series/cJRy5tAmL5RU"],
+    ["虚假宣传规则解读白皮书","https://school.jinritemai.com/doudian/web/article/aJb3vD79JS1W"],
+    ["新达人必知规则","https://school.jinritemai.com/doudian/web/video-article/vHttnPqXKuU7"],
+    ["创作者等级管理规则","https://school.jinritemai.com/doudian/web/article/aHRbnsP5fSGu"]
+  ]},
+  {g:"L1 店铺", items:[
+    ["发布商品篇","https://school.jinritemai.com/doudian/web/course-series/cJXhsNYb31m8"],
+    ["体验分系列课 5.0 分","https://school.jinritemai.com/doudian/web/course-series/cJb9q8TEAckr"],
+    ["优化商品搜索曝光","https://school.jinritemai.com/doudian/web/video-article/vJN7pCf3VfFQ"],
+    ["新商冷启·动销","https://school.jinritemai.com/doudian/web/course-series/cJXkSAvLaXtJ"],
+    ["商家成长学堂","https://school.oceanengine.com/page/academy-czkt"]
+  ]},
+  {g:"L2 百应", items:[
+    ["直播运营入门必修课","https://school.jinritemai.com/doudian/web/course-series/cJRGFPQRKb6E"],
+    ["直播运营篇·时长与效果","https://school.jinritemai.com/doudian/web/course-series/cJWYPnaWm45V"],
+    ["双佣金·达人合作","https://school.jinritemai.com/doudian/web/article/aJbDk7r3CVX1"]
+  ]},
+  {g:"L3 千川", items:[
+    ["千川学堂","https://school.oceanengine.com/page/academy-qianchuan"],
+    ["手把手玩转巨量千川 7 节","https://school.jinritemai.com/doudian/web/course-series/cJRCSqPkhJx2"],
+    ["巨量千川投放攻略 4 节","https://school.jinritemai.com/doudian/web/course-series/cHWQL68gmvPg"],
+    ["千川素材 2 节","https://school.jinritemai.com/doudian/web/course-series/cJnEzXyPzqcq"],
+    ["全域推商品投放指南 4.8 分","https://school.jinritemai.com/doudian/web/article/aJdBXwK4D7j9"],
+    ["乘方成本保障规则","https://school.jinritemai.com/doudian/web/article/aJq5y67yuWGD"]
+  ]},
+  {g:"L5 案例", items:[
+    ["货盘+信任促转化 4.9 分","https://school.jinritemai.com/doudian/web/article/aJaGhvENJo26"],
+    ["短直联动+千川拉升 GMV","https://school.jinritemai.com/doudian/web/article/aJmY9jSEHDNg"],
+    ["应季上新+livehead 引流","https://school.jinritemai.com/doudian/web/article/aJb9xvjXh4CX"]
+  ]}
+];
+
+var QUIZ = [
+  "进入率、停留、互动、转化、GPM，哪两个是生死线？",
+  "为什么开场前 10 分钟的数据能决定整场流量层级？",
+  "付费流量和自然流是加法还是乘法？",
+  "GPM 低但 ROI 高，平台会多给还是少给自然流？",
+  "一场直播的流量峰值通常出现在什么条件下？",
+  "UV 价值和客单价，哪个先动？",
+  "「全网最低价」按哪条违规处理，为什么不是极限词？",
+  "划线价怎么标才不构成价格欺诈？",
+  "赠品/免单承诺没兑现，算哪类违规？"
+];
+
+var KEY = "lsh_desk_v1";
+var S = (function(){ try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch(e){ return {}; } })();
+S.start = S.start || null; S.done = S.done || {}; S.quiz = S.quiz || {}; S.notes = S.notes || [];
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){} }
+function pad(n){ return n < 10 ? "0" + n : "" + n; }
+function todayStr(){ var d = new Date(); return d.getFullYear() + "-" + pad(d.getMonth()+1) + "-" + pad(d.getDate()); }
+if (!S.start) { S.start = todayStr(); save(); }
+function dayNo(){
+  var a = new Date(S.start + "T00:00:00"), b = new Date(todayStr() + "T00:00:00");
+  var n = Math.floor((b - a) / 86400000) + 1;
+  if (isNaN(n)) n = 1;
+  return Math.min(30, Math.max(1, n));
+}
+function bar(n, t){ var f = Math.round(n / t * 20), s = ""; for (var i = 0; i < 20; i++) s += i < f ? "█" : "░"; return s; }
+function el(id){ return document.getElementById(id); }
+
+function renderDash(){
+  var d = dayNo(), p = PLAN[d-1], done = !!S.done[d];
+  el("todayBox").innerHTML =
+    "<div class=\"kv\"><span class=\"k\">day</span><span class=\"cy\">D" + pad(d) + " / 30</span></div>" +
+    "<div class=\"kv\"><span class=\"k\">topic</span><span>" + p[1] + "</span></div>" +
+    "<div class=\"kv\"><span class=\"k\">watch</span><span class=\"muted\">" + p[2] + "</span></div>" +
+    "<div class=\"kv\"><span class=\"k\">output</span><span>" + p[3] + "</span></div>" +
+    "<div class=\"kv\"><span class=\"k\">accept</span><span class=\"am\">" + p[4] + "</span></div>" +
+    "<div class=\"row\" style=\"margin-top:12px\"><button class=\"chk" + (done ? " on" : "") + "\" data-done=\"" + d + "\">" + (done ? "[x] done" : "[ ] mark done") + "</button></div>";
+  var cnt = 0; for (var k in S.done) if (S.done[k]) cnt++;
+  el("statsBox").innerHTML =
+    "<div class=\"bar\">" + bar(cnt, 30) + "</div>" +
+    "<div class=\"kv\"><span class=\"k\">done</span><span>" + cnt + " / 30 days</span></div>" +
+    "<div class=\"kv\"><span class=\"k\">hours</span><span>" + (cnt * 2) + " / 60 h</span></div>" +
+    "<div class=\"kv\"><span class=\"k\">start</span><span class=\"muted\">" + S.start + "</span></div>";
+  var q = "";
+  for (var i = 0; i < QUIZ.length; i++) {
+    var on = !!S.quiz[i];
+    q += "<div class=\"day" + (on ? " done" : "") + "\"><div class=\"no\">Q" + (i+1) + "</div><div class=\"t\">" + QUIZ[i] + "</div><button class=\"chk" + (on ? " on" : "") + "\" data-quiz=\"" + i + "\">" + (on ? "ok" : "?") + "</button></div>";
+  }
+  el("quizBox").innerHTML = q;
+  el("quickBox").innerHTML = [["ladder","1 ladder"],["plan","2 plan"],["links","3 links"],["notes","4 notes"]]
+    .map(function(x){ return "<button class=\"btn\" data-go=\"" + x[0] + "\">" + x[1] + "</button>"; }).join(" ");
+}
+
+function renderPlan(){
+  var d = dayNo(), h = "";
+  for (var i = 0; i < PLAN.length; i++) {
+    var p = PLAN[i], on = !!S.done[p[0]];
+    h += "<div class=\"day" + (on ? " done" : "") + (p[0] === d ? " today" : "") + "\">" +
+      "<div class=\"no\">D" + pad(p[0]) + "</div>" +
+      "<div><div class=\"t\">" + p[1] + "</div><div class=\"m\">" + p[2] + " → " + p[3] + "</div></div>" +
+      "<button class=\"chk" + (on ? " on" : "") + "\" data-done=\"" + p[0] + "\">" + (on ? "[x]" : "[ ]") + "</button></div>";
+  }
+  el("planList").innerHTML = h;
+  el("planHint").textContent = "today: D" + pad(d);
+}
+
+function renderLadder(){
+  el("ladderGrid").innerHTML = LEVELS.map(function(l){
+    return "<div class=\"lv\"><div class=\"code\">" + l[0] + "</div><div class=\"nm\">" + l[1] + "</div>" +
+      "<div class=\"hr\">" + l[2] + " · " + l[3] + "</div><ul>" +
+      l[4].map(function(x){ return "<li>" + x + "</li>"; }).join("") + "</ul></div>";
+  }).join("");
+}
+
+function renderLinks(){
+  el("linksBody").innerHTML = LINKS.map(function(g){
+    return "<div class=\"card\"><div class=\"h\">" + g.g + "</div><div class=\"grid g2\">" +
+      g.items.map(function(it){ return "<div><a href=\"" + it[1] + "\" target=\"_blank\" rel=\"noopener\">" + it[0] + "</a></div>"; }).join("") +
+      "</div></div>";
+  }).join("");
+}
+
+function renderNotes(){
+  el("noteList").innerHTML = S.notes.length ? S.notes.slice().reverse().map(function(n, i){
+    return "<div class=\"day\"><div class=\"no\">" + n.d.slice(5) + "</div><div><div class=\"t\">" + n.fact + "</div>" +
+      "<div class=\"m\">? " + n.q + "</div><div class=\"m\">> " + n.act + "</div></div>" +
+      "<button class=\"chk\" data-delnote=\"" + (S.notes.length - 1 - i) + "\">del</button></div>";
+  }).join("") : "<div class=\"hint\">还没有笔记</div>";
+}
+
+function renderAll(){ renderDash(); renderPlan(); renderLadder(); renderLinks(); renderNotes(); el("startDate").value = S.start; }
+
+function showTab(t){
+  var bs = document.querySelectorAll("#nav button");
+  for (var i = 0; i < bs.length; i++) bs[i].className = bs[i].getAttribute("data-tab") === t ? "on" : "";
+  var ss = document.querySelectorAll("section");
+  for (var j = 0; j < ss.length; j++) ss[j].className = ss[j].id === t ? "on" : "";
+  var tw = document.querySelectorAll(".tmux .w");
+  for (var k = 0; k < tw.length; k++) tw[k].className = tw[k].getAttribute("data-t") === t ? "w on" : "w";
+  window.scrollTo(0, 0);
+}
+
+function print(s){ el("termOut").textContent = s; }
+function exec(cmd){
+  var a = cmd.trim().split(/\s+/), c = (a[0] || "").toLowerCase();
+  if (!c) return print("");
+  if (c === "help") return print("help | day | done [n] | undo [n] | go <tab> | stats | ls | note | reset | cls");
+  if (c === "ls") return print("0:dashboard  1:ladder  2:plan  3:links  4:notes");
+  if (c === "day") { var d = dayNo(), p = PLAN[d-1]; return print("D" + pad(d) + "  " + p[1] + "\n  watch  " + p[2] + "\n  output " + p[3] + "\n  accept " + p[4]); }
+  if (c === "done") { var n = a[1] ? parseInt(a[1], 10) : dayNo(); S.done[n] = true; save(); renderAll(); return print("marked D" + pad(n) + " done"); }
+  if (c === "undo") { var m = a[1] ? parseInt(a[1], 10) : dayNo(); delete S.done[m]; save(); renderAll(); return print("unmarked D" + pad(m)); }
+  if (c === "go") { showTab(a[1]); return print("-> " + a[1]); }
+  if (c === "stats") { var k = 0; for (var x in S.done) if (S.done[x]) k++; return print(bar(k, 30) + "  " + k + "/30 days  " + (k*2) + "/60 h  start " + S.start); }
+  if (c === "note") { return print(S.notes.length + " notes saved"); }
+  if (c === "reset") { if (a[1] === "yes") { S = {start: todayStr(), done:{}, quiz:{}, notes:[]}; save(); renderAll(); return print("reset done"); } return print("type: reset yes"); }
+  if (c === "cls" || c === "clear") return print("");
+  print("command not found: " + c + "  (help)");
+}
+
+document.getElementById("nav").addEventListener("click", function(e){
+  var t = e.target.closest("button[data-tab]"); if (t) showTab(t.getAttribute("data-tab"));
+});
+document.addEventListener("click", function(e){
+  var b = e.target.closest("[data-go]"); if (b) showTab(b.getAttribute("data-go"));
+  var d = e.target.closest("[data-done]");
+  if (d) { var n = parseInt(d.getAttribute("data-done"), 10); if (S.done[n]) delete S.done[n]; else S.done[n] = true; save(); renderAll(); }
+  var q = e.target.closest("[data-quiz]");
+  if (q) { var i = q.getAttribute("data-quiz"); S.quiz[i] = !S.quiz[i]; save(); renderAll(); }
+  var x = e.target.closest("[data-delnote]");
+  if (x) { S.notes.splice(parseInt(x.getAttribute("data-delnote"), 10), 1); save(); renderNotes(); }
+});
+el("saveStart").onclick = function(){ var v = el("startDate").value; if (v) { S.start = v; save(); renderAll(); print("start = " + v); } };
+el("btnToday").onclick = function(){ var n = dayNo(); S.done[n] = !S.done[n]; save(); renderAll(); };
+el("btnReset").onclick = function(){ if (confirm("清空所有勾选与笔记？")) { S = {start: S.start, done:{}, quiz:{}, notes:[]}; save(); renderAll(); } };
+el("saveNote").onclick = function(){
+  var f = el("nFact").value.trim(), q = el("nQ").value.trim(), a = el("nAct").value.trim();
+  if (!f && !q && !a) return;
+  S.notes.push({d: todayStr(), fact: f || "-", q: q || "-", act: a || "-"}); save();
+  el("nFact").value = ""; el("nQ").value = ""; el("nAct").value = "";
+  el("noteHint").textContent = "saved " + S.notes.length; renderNotes();
+};
+el("termForm").onsubmit = function(e){ e.preventDefault(); var v = el("termIn").value; el("termIn").value = ""; exec(v); };
+setInterval(function(){ var d = new Date(); el("clock").textContent = pad(d.getHours()) + ":" + pad(d.getMinutes()) + ":" + pad(d.getSeconds()); }, 1000);
+renderAll();
+</script>
+</body>
+</html>
