@@ -459,3 +459,211 @@ document.addEventListener("DOMContentLoaded", function(){
   }
 });
 })();
+(function(){
+var A = window.DESK_APP, S = A.S, $ = A.$, $$ = A.$$, esc = A.esc;
+var R = window.PAGE_RENDER;
+
+R.metrics = function(){
+  var groups = DESK.metrics.map(function(g){
+    return "<div class=\"card\" style=\"margin-bottom:14px\"><div class=\"h\">" + g.g + "</div><div class=\"kpi\">" +
+      g.items.map(function(it){
+        return "<div class=\"k\"><div class=\"n\">" + esc(it[0]) + "</div><div class=\"f\">" + esc(it[1]) + "</div><div class=\"m\">" + esc(it[2]) + "</div><div class=\"m am\">" + esc(it[3]) + "</div></div>";
+      }).join("") + "</div></div>";
+  }).join("");
+  $("#main").innerHTML = "<h1>指标体系</h1><div class=\"lead\">GMV = UV × CVR × AOV。所有诊断都是这三条的展开。阈值是经验值，不是官方标准。</div>" +
+    "<div class=\"card\" style=\"margin-bottom:14px\"><div class=\"h\">gmv tree</div>" +
+    "<div class=\"kv\"><span class=\"k\">GMV</span><span class=\"cy\">UV × CVR × AOV</span></div>" +
+    "<div class=\"kv\"><span class=\"k\">流量</span><span>曝光 × CTR × 进入率 × 停留</span></div>" +
+    "<div class=\"kv\"><span class=\"k\">转化</span><span>加购率 × 下单率 × 支付率</span></div>" +
+    "<div class=\"kv\"><span class=\"k\">客单</span><span>件单价 × 连带率</span></div></div>" + groups +
+    "<div class=\"grid g2\"><div class=\"card\"><div class=\"h\">diagnosis path</div>" + DESK.diagnosis.map(function(d){
+      return "<div class=\"item\"><div class=\"t\">" + esc(d[0]) + "</div><div class=\"m\">→ " + esc(d[1]) + "</div><div class=\"m am\">! " + esc(d[2]) + "</div></div>";
+    }).join("") + "</div>" +
+    "<div class=\"card\"><div class=\"h\">面试口径 12 问</div>" + DESK.interview.map(function(q, i){
+      return "<div class=\"item\"><div class=\"t\">" + (i+1) + ". " + esc(q[0]) + "</div><div class=\"m\">骨架：" + esc(q[1]) + "</div></div>";
+    }).join("") + "</div></div>";
+};
+
+R.cards = function(){
+  var deck = [];
+  DESK.glossary.forEach(function(g){ deck.push({ k: "g:" + g[0], q: g[0] + "（" + g[1] + "）", a: g[2] }); });
+  DESK.quiz.forEach(function(q, i){ deck.push({ k: "q:" + i, q: q[0], a: q[1][q[2]] + "　—　" + q[3] }); });
+  S.cards = S.cards || {};
+  var box = "all", i = 0, flipped = false, list = [];
+  function pick(){
+    list = deck.filter(function(c){ var b = S.cards[c.k] || 0; return box === "all" ? true : b === +box; });
+    i = 0; flipped = false; draw();
+  }
+  function draw(){
+    var c = list[i];
+    if (!c) { $("#fbox").innerHTML = "<div class=\"mono-note\">这一组没有卡片</div>"; return; }
+    var b = S.cards[c.k] || 0;
+    $("#fbox").className = "flash" + (flipped ? " on" : "");
+    $("#fbox").innerHTML = "<div class=\"q\">" + esc(c.q) + "</div><div class=\"a\">" + esc(c.a) + "</div>";
+    $("#fstat").textContent = (i+1) + " / " + list.length + " · box " + b;
+    var counts = [1,2,3].map(function(n){ return n + ":" + deck.filter(function(x){ return (S.cards[x.k]||0) === n; }).length; });
+    $("#boxes").innerHTML = counts.map(function(x){ return "<span class=\"c\">" + x + "</span>"; }).join("");
+  }
+  function grade(ok){
+    var c = list[i]; if (!c) return;
+    var b = S.cards[c.k] || 1;
+    S.cards[c.k] = ok ? Math.min(3, b + 1) : 1;
+    A.save(); i = (i + 1) % list.length; flipped = false; draw();
+  }
+  $("#main").innerHTML = "<h1>抽认卡</h1><div class=\"lead\">术语 + 题库共 " + (DESK.glossary.length + DESK.quiz.length) + " 张。答对进下一盒，答错回第 1 盒（Leitner）。</div>" +
+    "<div class=\"card\"><div class=\"row\" style=\"margin-bottom:12px\">" +
+    "<button class=\"btn sm\" data-b=\"all\">全部</button><button class=\"btn sm\" data-b=\"1\">Box 1</button><button class=\"btn sm\" data-b=\"2\">Box 2</button><button class=\"btn sm\" data-b=\"3\">Box 3</button>" +
+    "<span class=\"muted\" id=\"fstat\"></span><div class=\"sp\" style=\"flex:1\"></div><div class=\"box3\" id=\"boxes\"></div></div>" +
+    "<div class=\"flash\" id=\"fbox\"></div>" +
+    "<div class=\"row\" style=\"margin-top:12px\"><button class=\"btn\" id=\"flip\">翻面</button><button class=\"btn\" id=\"ok\">记得</button><button class=\"btn mg\" id=\"no\">忘了</button></div></div>";
+  $$("[data-b]").forEach(function(b){ b.onclick = function(){ box = b.getAttribute("data-b"); pick(); }; });
+  $("#flip").onclick = function(){ flipped = !flipped; draw(); };
+  $("#ok").onclick = function(){ grade(true); };
+  $("#no").onclick = function(){ grade(false); };
+  pick();
+};
+
+R.review = function(){
+  S.reviews = S.reviews || [];
+  var rows = [{t:"20:00",on:1200,gmv:0,act:"开播 / 福利款"}];
+  function calc(){
+    var watch = +($("#rvWatch") || {}).value || 0;
+    var gmv = rows.reduce(function(s, r){ return s + (+r.gmv || 0); }, 0);
+    var peak = rows.reduce(function(a, b){ return (+b.on > +a.on) ? b : a; }, rows[0] || {on:0});
+    $("#rvSum").innerHTML =
+      "<div class=\"kv\"><span class=\"k\">GMV</span><span class=\"cy\">" + gmv.toLocaleString() + "</span></div>" +
+      "<div class=\"kv\"><span class=\"k\">观看人数</span><span>" + watch + "</span></div>" +
+      "<div class=\"kv\"><span class=\"k\">GPM</span><span>" + (watch ? (gmv / watch * 1000).toFixed(1) : "-") + "</span></div>" +
+      "<div class=\"kv\"><span class=\"k\">UV 价值</span><span>" + (watch ? (gmv / watch).toFixed(2) : "-") + "</span></div>" +
+      "<div class=\"kv\"><span class=\"k\">峰值在线</span><span>" + (peak ? peak.on : 0) + " @ " + (peak ? peak.t : "-") + "</span></div>";
+    var max = Math.max.apply(null, rows.map(function(r){ return +r.gmv || 0; }).concat([1]));
+    $("#rvTl").innerHTML = rows.map(function(r){
+      var w = Math.round((+r.gmv || 0) / max * 100);
+      var cls = "r" + ((+r.gmv || 0) === max && max > 1 ? " peak" : "");
+      return "<div class=\"" + cls + "\"><span class=\"muted\">" + esc(r.t) + "</span><span class=\"b\"><i style=\"width:" + w + "%\"></i></span><span class=\"v\">" + (+r.gmv||0).toLocaleString() + "</span></div>";
+    }).join("");
+  }
+  function table(){
+    $("#rvRows").innerHTML = rows.map(function(r, i){
+      return "<tr><td><input data-i=\"" + i + "\" data-f=\"t\" value=\"" + esc(r.t) + "\"></td>" +
+        "<td><input data-i=\"" + i + "\" data-f=\"on\" value=\"" + r.on + "\"></td>" +
+        "<td><input data-i=\"" + i + "\" data-f=\"gmv\" value=\"" + r.gmv + "\"></td>" +
+        "<td><input data-i=\"" + i + "\" data-f=\"act\" value=\"" + esc(r.act) + "\"></td>" +
+        "<td><button class=\"btn sm\" data-del=\"" + i + "\">×</button></td></tr>";
+    }).join("");
+    $$("#rvRows input").forEach(function(inp){
+      inp.onchange = function(){ var i = +inp.getAttribute("data-i"), f = inp.getAttribute("data-f"); rows[i][f] = inp.value; calc(); };
+    });
+    $$("#rvRows [data-del]").forEach(function(b){ b.onclick = function(){ rows.splice(+b.getAttribute("data-del"), 1); table(); calc(); }; });
+  }
+  $("#main").innerHTML = "<h1>复盘台</h1><div class=\"lead\">把「讲解动作」和「成交曲线」放在同一条时间线上——这是复盘的全部。</div>" +
+    "<div class=\"grid g2\"><div class=\"card\"><div class=\"h\">session</div>" +
+    "<div class=\"row\"><input class=\"inp\" id=\"rvDate\" type=\"date\" style=\"max-width:160px\"><input class=\"inp\" id=\"rvWatch\" placeholder=\"观看人数\" value=\"5000\"></div>" +
+    "<div id=\"rvSum\" style=\"margin-top:10px\"></div></div>" +
+    "<div class=\"card\"><div class=\"h\">timeline</div><div class=\"tl\" id=\"rvTl\"></div>" +
+    "<div class=\"mono-note\" style=\"margin-top:8px\">条形=该时段成交；琥珀色=峰值时段</div></div></div>" +
+    "<div class=\"card\" style=\"margin-top:14px\"><div class=\"h\">minute rows</div>" +
+    "<table class=\"t rev-table\"><thead><tr><th>时间</th><th>在线</th><th>成交</th><th>动作 / 讲解品</th><th></th></tr></thead><tbody id=\"rvRows\"></tbody></table>" +
+    "<div class=\"row\" style=\"margin-top:10px\"><button class=\"btn sm\" id=\"rvAdd\">+ 加一行</button><button class=\"btn\" id=\"rvSave\">保存这份复盘</button><button class=\"btn ghost\" id=\"rvExp\">导出 Markdown</button></div></div>" +
+    "<div class=\"card\" style=\"margin-top:14px\"><div class=\"h\">conclusion</div>" +
+    "<textarea class=\"inp\" id=\"rvNote\" style=\"min-height:140px\" placeholder=\"哪段有效 / 哪段空转 / 下场改什么\"></textarea></div>" +
+    "<div class=\"card\" style=\"margin-top:14px\"><div class=\"h\">history</div><div id=\"rvList\"></div></div>";
+  $("#rvDate").value = A.todayStr();
+  $("#rvWatch").oninput = calc;
+  $("#rvAdd").onclick = function(){ var last = rows[rows.length-1]; rows.push({ t: last ? last.t : "21:00", on: last ? last.on : 800, gmv: 0, act: "" }); table(); calc(); };
+  $("#rvSave").onclick = function(){
+    S.reviews.push({ date: $("#rvDate").value || A.todayStr(), watch: +$("#rvWatch").value || 0, rows: JSON.parse(JSON.stringify(rows)), note: $("#rvNote").value });
+    A.save(); drawList(); A.toast("已保存 " + S.reviews.length + " 份");
+  };
+  $("#rvExp").onclick = function(){
+    var gmv = rows.reduce(function(s,r){ return s + (+r.gmv||0); }, 0);
+    var md = "# 直播复盘 " + ($("#rvDate").value || A.todayStr()) + "\n\n";
+    md += "观看 " + ($("#rvWatch").value || 0) + " · GMV " + gmv + " · GPM " + (($("#rvWatch").value||0) ? (gmv/$("#rvWatch").value*1000).toFixed(1) : "-") + "\n\n## 分钟级\n\n| 时间 | 在线 | 成交 | 动作 |\n|---|---|---|---|\n";
+    rows.forEach(function(r){ md += "| " + r.t + " | " + r.on + " | " + r.gmv + " | " + r.act + " |\n"; });
+    md += "\n## 结论\n\n" + ($("#rvNote").value || "") + "\n";
+    var blob = new Blob([md], { type: "text/markdown" }); var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob); a.download = "review-" + A.todayStr() + ".md"; a.click();
+  };
+  function drawList(){
+    $("#rvList").innerHTML = S.reviews.length ? S.reviews.slice().reverse().map(function(r, i){
+      var idx = S.reviews.length - 1 - i;
+      var g = r.rows.reduce(function(s,x){ return s + (+x.gmv||0); }, 0);
+      return "<div class=\"item\"><div class=\"row\" style=\"justify-content:space-between\"><div class=\"t\">" + r.date + " · GMV " + g.toLocaleString() + "</div><button class=\"btn sm\" data-rv=\"" + idx + "\">del</button></div><div class=\"m\">" + esc((r.note||"").slice(0,80)) + "</div></div>";
+    }).join("") : "<div class=\"mono-note\">还没有保存过复盘</div>";
+    $$("[data-rv]").forEach(function(b){ b.onclick = function(){ S.reviews.splice(+b.getAttribute("data-rv"),1); A.save(); drawList(); }; });
+  }
+  table(); calc(); drawList();
+};
+
+window.PAGE_RENDER = R;
+})();
+(function(){
+var A = window.DESK_APP, S = A.S, $ = A.$, esc = A.esc;
+var R = window.PAGE_RENDER;
+var orig = R.index;
+
+function radarSvg(vals){
+  var cx = 120, cy = 120, rr = 88, n = 6, out = [];
+  function pt(i, v){ var ang = -Math.PI/2 + i * 2*Math.PI/n, r = rr * v/5; return [cx + r*Math.cos(ang), cy + r*Math.sin(ang)]; }
+  [1,2,3,4,5].forEach(function(k){
+    var pts = [];
+    for (var i = 0; i < n; i++) { var p = pt(i, k); pts.push(p[0].toFixed(1) + "," + p[1].toFixed(1)); }
+    out.push("<polygon class=\"grid\" points=\"" + pts.join(" ") + "\"/>");
+  });
+  for (var i = 0; i < n; i++) { var e = pt(i, 5); out.push("<line class=\"axis\" x1=\"" + cx + "\" y1=\"" + cy + "\" x2=\"" + e[0].toFixed(1) + "\" y2=\"" + e[1].toFixed(1) + "\"/>"); }
+  var poly = [];
+  for (var j = 0; j < n; j++) { var q = pt(j, vals[j] || 0); poly.push(q[0].toFixed(1) + "," + q[1].toFixed(1)); }
+  out.push("<polygon class=\"poly\" points=\"" + poly.join(" ") + "\"/>");
+  for (var k = 0; k < n; k++) {
+    var lp = pt(k, 6.35);
+    out.push("<text x=\"" + lp[0].toFixed(1) + "\" y=\"" + lp[1].toFixed(1) + "\" text-anchor=\"middle\">" + DESK.radar[k][0] + "</text>");
+  }
+  return "<svg class=\"radar\" viewBox=\"0 0 240 240\">" + out.join("") + "</svg>";
+}
+
+function extra(){
+  var m = $("#main");
+  var vals = S.radar || [3,3,3,3,3,3];
+  var mins = S.timer && S.timer[A.todayStr()] ? S.timer[A.todayStr()] : 0;
+  m.insertAdjacentHTML("beforeend",
+    "<div class=\"grid g2\" style=\"margin-top:14px\">" +
+      "<div class=\"card\"><div class=\"h\">六维能力（自评）</div><div class=\"radar-wrap\">" + radarSvg(vals) +
+        "<div style=\"flex:1;min-width:180px\">" + DESK.radar.map(function(x, i){
+          return "<div class=\"kv\"><span class=\"k\">" + x[0] + "</span><input type=\"range\" min=\"0\" max=\"5\" step=\"1\" value=\"" + (vals[i]||0) + "\" data-rd=\"" + i + "\" style=\"width:110px\"><span>" + (vals[i]||0) + "</span></div>";
+        }).join("") + "<div class=\"mono-note\" style=\"margin-top:8px\">拖动即时保存；每周日重评一次</div></div></div></div>" +
+      "<div class=\"card\"><div class=\"h\">专注计时</div>" +
+        "<div class=\"timer\"><div class=\"d\" id=\"tmD\">00:00</div><div class=\"u\">今日已专注 " + mins + " 分钟</div></div>" +
+        "<div class=\"row\" style=\"margin-top:12px\"><button class=\"btn\" id=\"tmStart\">开始</button><button class=\"btn ghost\" id=\"tmStop\">停止并记入</button><button class=\"btn ghost\" id=\"tmReset\">清零</button></div>" +
+        "<div class=\"mono-note\" style=\"margin-top:10px\">按真实时钟记录学习时长，停止时累加到今天</div></div>" +
+    "</div>");
+  document.querySelectorAll("[data-rd]").forEach(function(r){
+    r.oninput = function(){
+      var i = +r.getAttribute("data-rd");
+      var v = S.radar || [3,3,3,3,3,3]; v[i] = +r.value; S.radar = v; A.save();
+      var svg = document.querySelector(".radar"); if (svg) svg.outerHTML = radarSvg(v);
+      r.nextElementSibling.textContent = r.value;
+    };
+  });
+  var t0 = 0, tick = null;
+  function fmt(s){ return A.pad(Math.floor(s/60)) + ":" + A.pad(s%60); }
+  $("#tmStart").onclick = function(){
+    if (tick) return;
+    t0 = Date.now();
+    tick = setInterval(function(){ var s = Math.floor((Date.now()-t0)/1000); $("#tmD").textContent = fmt(s); }, 500);
+  };
+  $("#tmStop").onclick = function(){
+    if (!tick) return;
+    clearInterval(tick); tick = null;
+    var sec = Math.floor((Date.now()-t0)/1000);
+    var mm = Math.max(1, Math.round(sec/60));
+    S.timer = S.timer || {};
+    var d = A.todayStr(); S.timer[d] = (S.timer[d] || 0) + mm;
+    A.save(); A.toast("记入 " + mm + " 分钟");
+    $("#tmD").textContent = "00:00";
+  };
+  $("#tmReset").onclick = function(){ if (tick) { clearInterval(tick); tick = null; } $("#tmD").textContent = "00:00"; };
+}
+
+R.index = function(){ orig(); try { extra(); } catch(e) { A.toast("附加模块加载失败"); } };
+window.PAGE_RENDER = R;
+})();
