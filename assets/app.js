@@ -445,9 +445,17 @@ R.settings = function(){
 };
 
 window.PAGE_RENDER = R;
+window.addEventListener("error", function(e){
+  var m = document.getElementById("main");
+  if (m && !m.innerHTML.trim()) m.innerHTML = "<pre class=\"mono-note\">启动失败：" + (e.message || "unknown") + "\n请把这段发给 lead</pre>";
+});
 document.addEventListener("DOMContentLoaded", function(){
-  A.shell();
-  var cur = document.body.getAttribute("data-page") || "index";
-  if (R[cur]) R[cur]();
+  try {
+    A.shell();
+    var cur = document.body.getAttribute("data-page") || "index";
+    if (R[cur]) R[cur](); else document.getElementById("main").innerHTML = "<h1>页面未注册</h1>";
+  } catch(err) {
+    document.getElementById("main").innerHTML = "<pre class=\"mono-note\">启动失败：" + (err && err.message ? err.message : err) + "</pre>";
+  }
 });
 })();
